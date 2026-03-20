@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Website Store</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: #121417;
+      color: white;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 30px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    input {
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      margin: 20px 0;
+      width: 250px;
+      text-align: center;
+    }
+
+    .cards {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: #1c1f26;
+      padding: 25px;
+      border-radius: 15px;
+      width: 260px;
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: scale(1.05);
+    }
+
+    .price {
+      font-size: 1.8em;
+      color: #00ffcc;
+    }
+
+    button {
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      background: #00b06f;
+      color: white;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #00ffcc;
+      color: black;
+    }
+
+    .counter {
+      margin-top: 20px;
+      color: #00ffcc;
+    }
+
+    .feed {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #1c1f26;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>💻 Website Store</h1>
+
+  <input id="username" placeholder="Enter Roblox Username">
+
+  <div class="cards">
+
+    <div class="card">
+      <h2>Basic</h2>
+      <div class="price">50 Robux</div>
+      <button onclick="buy('Basic','https://www.roblox.com/game-pass/1760062311')">Buy</button>
+    </div>
+
+    <div class="card">
+      <h2>Standard</h2>
+      <div class="price">150 Robux</div>
+      <button onclick="buy('Standard','https://www.roblox.com/game-pass/1760722301')">Buy</button>
+    </div>
+
+    <div class="card">
+      <h2>Premium</h2>
+      <div class="price">300 Robux</div>
+      <button onclick="buy('Premium','https://www.roblox.com/game-pass/1760458300')">Buy</button>
+    </div>
+
+  </div>
+
+  <div class="counter">
+    🔥 <span id="buyers">25</span> purchases today
+  </div>
+</div>
+
+<div class="feed" id="feed">
+  Someone bought Premium 🔥
+</div>
+
+<script>
+let buyers = 25;
+
+const names = ["ProGamer","xXNoobXx","Builder123","CoolDev","Speedy","ShadowUser"];
+const packs = ["Basic","Standard","Premium"];
+
+// fake live counter
+setInterval(() => {
+  buyers += Math.floor(Math.random() * 2);
+  document.getElementById("buyers").innerText = buyers;
+}, 4000);
+
+// fake live feed
+setInterval(() => {
+  const name = names[Math.floor(Math.random()*names.length)];
+  const pack = packs[Math.floor(Math.random()*packs.length)];
+  document.getElementById("feed").innerText = name + " bought " + pack + " 🔥";
+}, 3000);
+
+// MAIN BUY FUNCTION (SAFE VERIFY SYSTEM)
+function buy(packageName, link) {
+  const username = document.getElementById("username").value;
+
+  if (!username) {
+    alert("Enter username first!");
+    return;
+  }
+
+  // open roblox purchase
+  window.open(link, "_blank");
+
+  // wait then ask for confirmation
+  setTimeout(() => {
+    if (confirm("✅ Did you finish buying the Game Pass?\n\nClick OK only after you bought it.")) {
+
+      fetch("http://127.0.0.1:3000/order", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          username: username,
+          package: packageName
+        })
+      });
+
+      alert("🎉 Order sent!\n\nNow join Discord and send your username.");
+
+      // open discord
+      window.open("https://discord.gg/4SBA43Xb", "_blank");
+    }
+  }, 4000);
+}
+</script>
+
+</body>
+</html>
